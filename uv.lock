@@ -391,7 +391,7 @@ wheels = [
 
 [[package]]
 name = "langchain-brewpage"
-version = "0.2.0"
+version = "0.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
@@ -405,8 +405,8 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "httpx", specifier = "==0.28.1" },
-    { name = "langchain-core", specifier = "==1.7.6" },
+    { name = "httpx", specifier = ">=0.28.1,<1.0.0" },
+    { name = "langchain-core", specifier = ">=1.0.0,<2.0.0" },
 ]
 
 [package.metadata.requires-dev]

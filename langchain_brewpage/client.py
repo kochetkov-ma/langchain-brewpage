@@ -12,7 +12,7 @@ from typing import Any, Dict, Optional
 import httpx
 
 DEFAULT_BASE_URL = "https://brewpage.app"
-USER_AGENT = "langchain-brewpage/0.2.0"
+USER_AGENT = "langchain-brewpage/0.2.1"
 
 
 class BrewPageError(RuntimeError):

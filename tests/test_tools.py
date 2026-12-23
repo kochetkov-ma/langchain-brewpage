@@ -149,6 +149,32 @@ def test_api_error_becomes_tool_message():
     assert result == 'BrewPage /api/kv failed with HTTP 429: {"message":"slow down"}', f"unexpected tool output {result!r}"
 
 
+@pytest.mark.parametrize(
+    ("tool_index", "args", "error"),
+    [
+        (0, {"content": "# Hi"}, httpx.ReadTimeout),
+        (1, {"json_text": "{}"}, httpx.ConnectError),
+        (2, {"key": "k", "value": "v"}, httpx.ConnectTimeout),
+        (3, {"path": __file__}, httpx.LocalProtocolError),
+        (0, {"content": "# Hi"}, httpx.InvalidURL),
+    ],
+    ids=["page-read-timeout", "json-connect-error", "kv-connect-timeout", "file-protocol-error", "page-invalid-url"],
+)
+def test_transport_error_becomes_tool_message_without_its_text(tool_index, args, error):
+    # GIVEN a transport that fails with an error text quoting a reader password
+    def handler(request):
+        raise error("Illegal header value b'pw-fixture'")
+
+    client = BrewPageClient(owner_token="tok-1", namespace="my", transport=httpx.MockTransport(handler))
+    tool = BrewPageToolkit(client=client).get_tools()[tool_index]
+
+    # WHEN the tool is invoked
+    result = tool.invoke(args)
+
+    # THEN the agent receives only the error class name
+    assert result == f"BrewPage request failed: {error.__name__}", f"unexpected tool output {result!r}"
+
+
 
 DOMAIN = {
     "hostname": "www.example.com", "displayHostname": "www.example.com", "apex": False,
@@ -258,21 +284,47 @@ def test_concurrent_publications_share_bootstrap_owner_without_serializing_owned
     ), "Concurrent creates keep one owner, exact receipts and request count, while owned transport stays parallel"
 
 
+def _live_shape(result):
+    # str() keeps a null value from raising here: pytest would print the raw receipt as this frame's argument
+    return {
+        "namespace": result["namespace"],
+        "url": bool(re.fullmatch(r"https://([a-z0-9-]+\.)*brewpage\.app/\S+", str(result["url"]))),
+        "owner_token": bool(re.fullmatch(r"\S{16,}", str(result["owner_token"]))),
+        "management_link": bool(re.fullmatch(r"https://brewpage\.app/manage/html/my/\w+#k=bpm_[A-Za-z0-9]{32}",
+                                             str(result["management_link"]))),
+    }
+
+
 @pytest.mark.live
 @pytest.mark.skipif(os.environ.get("BREWPAGE_LIVE") != "1", reason="set BREWPAGE_LIVE=1 to hit production")
 def test_live_private_markdown_page():
     # GIVEN the real API and the private 'my' namespace
     tool = BrewPageToolkit(client=BrewPageClient(namespace="my")).get_tools()[0]
 
-    # WHEN a short Markdown page is published for one day
-    result = tool.invoke({"content": "# langchain-brewpage smoke\n\nPrivate test page.", "format": "markdown", "ttl_days": 1})
+    # WHEN a short Markdown page is published for one day; the raw receipt never becomes a local
+    shape = _live_shape(tool.invoke(
+        {"content": "# langchain-brewpage smoke\n\nPrivate test page.", "format": "markdown", "ttl_days": 1}))
 
     # THEN a private brewpage.app link, a keyed management link and an owner token come back
-    shape = {
-        "namespace": result["namespace"],
-        "url": bool(re.fullmatch(r"https://([a-z0-9-]+\.)*brewpage\.app/\S+", result["url"])),
-        "owner_token": bool(re.fullmatch(r"\S{16,}", result["owner_token"])),
-        "management_link": bool(re.fullmatch(r"https://brewpage\.app/manage/html/my/\w+#k=bpm_[A-Za-z0-9]{32}",
-                                             str(result["management_link"]))),
-    }
-    assert shape == {"namespace": "my", "url": True, "owner_token": True, "management_link": True}, f"live result {json.dumps(result)}"
+    assert shape == {"namespace": "my", "url": True, "owner_token": True, "management_link": True}, f"live result {shape}"
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [{"namespace": "public"}, {"owner_token": None}, {"management_link": None}],
+    ids=["wrong-namespace", "no-owner-token", "no-management-link"],
+)
+def test_live_failure_hides_owner_token_and_management_key(monkeypatch, broken):
+    # GIVEN a live receipt with one broken value; the other secrets are well-formed
+    token, key = "tok-FixtureOwner0000", "bpm_FixtureKey0000000000000000000000"
+    receipt = {**_result(f"https://brewpage.app/manage/html/my/abc123#k={key}"), "owner_token": token, **broken}
+    monkeypatch.setattr(BrewPageClient, "publish_page", lambda self, **_: receipt)
+
+    # WHEN the live test fails and pytest renders it with locals, without this test's own frame
+    with pytest.raises(AssertionError) as failure:
+        test_live_private_markdown_page()
+    report = str(failure.getrepr(showlocals=True, truncate_locals=False, tbfilter=lambda info: info.traceback[1:]))
+
+    # THEN neither secret is in the report
+    leaked = [secret for secret in (token, key) if secret in report]
+    assert leaked == [], f"live failure shows {leaked}"

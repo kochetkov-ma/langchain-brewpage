@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Literal, Optional, Type
 
+import httpx
 from langchain_core.tools import BaseTool, BaseToolkit, ToolException
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -58,6 +59,9 @@ class _BrewPageTool(BaseTool):
             return getattr(self.client, method)(**kwargs)
         except (BrewPageError, OSError, ValueError) as error:
             raise ToolException(str(error)) from error
+        except (httpx.RequestError, httpx.InvalidURL) as error:
+            # Class name only: httpx text is often empty and can quote a header value, e.g. the password
+            raise ToolException(f"BrewPage request failed: {type(error).__name__}") from error
 
 
 class BrewPagePublishPageTool(_BrewPageTool):

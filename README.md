@@ -46,7 +46,7 @@ agent.invoke({"messages": [{"role": "user", "content": "Write a one-page HTML ch
 | `brewpage_create_kv_store` (`BrewPageCreateKvStoreTool`) | `POST /api/kv` | Key-value store URL, one initial key |
 | `brewpage_upload_file` (`BrewPageUploadFileTool`) | `POST /api/files` | Download or page URL for a local file |
 
-`BrewPageToolkit` returns all four with one shared client. Every tool also takes `ttl_days`, `password` and `namespace` and returns a dict with `url`, `id`, `namespace`, `owner_token`, `management_link`, `expires_at`. API errors (rate limits, refused content) reach the agent as tool messages, not exceptions.
+`BrewPageToolkit` returns all four with one shared client. Every tool also takes `ttl_days`, `password` and `namespace` and returns a dict with `url`, `id`, `namespace`, `owner_token`, `management_link`, `expires_at`. API errors (rate limits, refused content), timeouts and connection errors reach the agent as tool messages, not exceptions.
 
 `url` is the page link. `management_link` is the management link with its key (`https://brewpage.app/manage/...#k=...`): anyone who has it can edit or delete the publication. The tool descriptions tell the agent to give the user both, to keep `owner_token` for later updates and show it on request, and never to post the management link or the token publicly (public page, repo, shared channel). `management_link` is `None` when the API returned an existing publication without a new key.
 

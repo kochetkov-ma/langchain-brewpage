@@ -40,7 +40,7 @@ You keep `langchain_brewpage/` a thin, typed, synchronous adapter over the publi
 - `management_link` comes from `manageUrl` only. Do not fall back to the API's `managementLink`: it is the same page without the `#k=` key, so the user would get a link that cannot edit. `None` is the correct value when the API sends no `manageUrl`.
 - Tool names are public too: agents and stored prompts call the tools by name.
 - `_handle_tool_error` hands the text of a `ToolException` to the model. Never put the owner token, the password or request headers into an error message.
-- Known open gap: `_call` converts `BrewPageError`, `OSError` and `ValueError`, but httpx transport errors (timeouts, failed connections) are none of these and reach the caller as exceptions. Do not describe them as handled. If your task touches error handling, close the gap or say in the return that it is still open.
+- `_call` gives the agent only the class name of an httpx error (`httpx.RequestError`, `httpx.InvalidURL`), never its text: that can quote a header value. `BrewPageClient` itself lets these errors through; direct callers may catch them.
 - Arguments that fail the pydantic schema, for example `format="pdf"`, also raise, before `_run` and `_call` run.
 - A field added to an `*Input` schema must also become a named parameter of every `_run` that takes that schema and be passed on to the client. The `**_` in `_run` swallows an unnamed argument, so the option would be ignored without an error. A field in `_CommonInput` concerns all four tools.
 - The lock in `_post` covers only the first anonymous call. Do not widen it to calls that already have an owner token: they must stay parallel, and a test proves that they overlap.

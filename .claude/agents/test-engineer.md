@@ -39,8 +39,7 @@ You prove the behaviour of the package exactly and without network: the one HTTP
 - The literals are the contract. `HANDOFF` is a copy of `_HANDOFF` in `langchain_brewpage/tools.py`, and `tool_index` 0 to 3 fixes the order of `get_tools`. Change one only when the task asks for that change, and never replace it by an import from the package: the test would then agree with any text.
 - CI runs the suite a second time against the built wheel, from a folder that holds only `tests/`, on Python 3.10 with the lowest and Python 3.14 with the highest allowed dependencies. Do not read other repository files, and do not assert text that differs between versions of pydantic, httpx or `langchain-core`.
 - That CI step installs only the runtime dependencies and pytest. A test that needs a plugin passes locally and fails there, so use what pytest and the standard library offer. If a plugin is unavoidable, release-engineer must add it in `pyproject.toml` and in `.github/workflows/ci.yml`.
-- Known open gap: the last assert of `test_live_private_markdown_page` prints the raw result, so a failing live run shows a real owner token and management link. If you touch that test, put only `shape` into the message; until then do not report it as fixed.
-- Known open gap: no test covers httpx transport errors. Today a timeout or a failed connection leaves the tool as an exception instead of a tool message. Do not write a test that fixes this as the wanted behaviour; it needs a decision and a change by package-developer first.
+- The raw receipt of the live test never becomes a local or an assert message: `_live_shape` reduces it first, and `test_live_failure_hides_owner_token_and_management_key` proves it offline. Keep both when you touch the live test.
 
 ## Unique verification
 

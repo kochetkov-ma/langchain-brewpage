@@ -46,14 +46,14 @@ The first row that matches a file counts; a file without a row is edited by `gen
 | Tool names | `grep -nE '^    name: str = ' langchain_brewpage/tools.py` |
 | Tool order in `get_tools` | `grep -nA6 'def get_tools' langchain_brewpage/tools.py` |
 | Six receipt keys and the source of `management_link` | `grep -nA8 'result = {' langchain_brewpage/client.py` |
-| Errors that become a tool message; httpx transport errors are not among them | `grep -nF 'except (' langchain_brewpage/tools.py` |
+| Errors that become a tool message; httpx errors only by class name | `grep -nF 'except (' langchain_brewpage/tools.py` |
 | Descriptions that end with `_HANDOFF` | `grep -nF '_HANDOFF' langchain_brewpage/tools.py` |
 | Test copy of the hand-over text | `grep -nF 'HANDOFF =' tests/test_tools.py` |
 | Lock around the first anonymous call | `grep -nF '_owner_bootstrap_lock' langchain_brewpage/client.py` |
 | Number of test functions | `grep -cE '^def test_' tests/test_tools.py` |
 | Parametrized tests with named cases | `grep -nF 'ids=' tests/test_tools.py` |
 | Variable that starts the live test | `grep -nF 'BREWPAGE_LIVE' tests/test_tools.py` |
-| Live test prints its raw result on failure (open gap) | `grep -nF 'live result' tests/test_tools.py` |
+| Live test shows only the shape of its receipt on failure | `grep -nF '_live_shape' tests/test_tools.py` |
 
 ## House rules
 

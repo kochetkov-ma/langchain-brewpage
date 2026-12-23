@@ -13,7 +13,7 @@ last_updated: "2026-12-22"
 |---|---|---|
 | New tool | `langchain_brewpage/tools.py::BrewPageCreateKvStoreTool` | Append it at the end of `langchain_brewpage/tools.py::get_tools`: the README and the tests pick tools by position |
 | Tool description | `langchain_brewpage/tools.py::_HANDOFF` | Ends all 4 descriptions; it is the only place that tells the agent the management link and owner token are private |
-| Errors that reach the agent | `langchain_brewpage/tools.py::_call` | LangChain turns only `ToolException` into a tool message. `_call` converts `BrewPageError`, `OSError`, `ValueError`; httpx timeouts and connection errors are none of these and escape to the caller |
+| Errors that reach the agent | `langchain_brewpage/tools.py::_call` | LangChain turns only `ToolException` into a tool message. `_call` converts `BrewPageError`, `OSError`, `ValueError` with their text, and `httpx.RequestError`, `httpx.InvalidURL` with the class name only: httpx text can quote a header value such as the password. `BrewPageClient` itself still raises the httpx errors |
 
 ## HTTP client
 

@@ -1,5 +1,6 @@
 ---
 name: test-engineer
+update_every: 10d
 description: "Writes and repairs the pytest suite that proves requests, receipts and tool texts without network. Triggers: add test, failing test, flaky test, coverage, mock response, regression test."
 model: inherit
 maxTurns: 60

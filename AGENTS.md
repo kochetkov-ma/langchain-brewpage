@@ -1,3 +1,8 @@
+---
+last_updated: "2026-12-25"
+update_every: 10d
+---
+
 # LangChain BrewPage
 
 Use [tools.py](langchain_brewpage/tools.py) for LangChain tool schemas and error handling, [client.py](langchain_brewpage/client.py) for HTTP and shared owner state, and the [README](README.md) for user-facing examples. Keep tool names and result shapes compatible with [the tests](tests/test_tools.py).

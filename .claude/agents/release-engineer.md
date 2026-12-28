@@ -1,5 +1,6 @@
 ---
 name: release-engineer
+update_every: 10d
 description: "Owns packaging, dependency ranges, CI workflows, the version number and the PyPI release. Triggers: release, bump version, dependency update, CI workflow broken, pyproject, publish to PyPI."
 model: inherit
 maxTurns: 80

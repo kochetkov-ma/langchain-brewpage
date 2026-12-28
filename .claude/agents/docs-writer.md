@@ -1,5 +1,6 @@
 ---
 name: docs-writer
+update_every: 10d
 description: "Owns the README, which is also the PyPI page, and the agent instructions AGENTS.md and CLAUDE.md. Triggers: update README, docs, usage example, badge, broken link, AGENTS.md."
 model: inherit
 maxTurns: 80

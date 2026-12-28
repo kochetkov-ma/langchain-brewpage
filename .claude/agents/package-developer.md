@@ -1,5 +1,6 @@
 ---
 name: package-developer
+update_every: 10d
 description: "Changes the BrewPage HTTP client, the four LangChain tools, the toolkit and the public exports. Triggers: new tool, tool argument, tool description, client endpoint, receipt field, error handling."
 model: inherit
 maxTurns: 120

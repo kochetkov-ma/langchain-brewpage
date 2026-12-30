@@ -5,7 +5,9 @@ update_every: 10d
 
 # LangChain BrewPage
 
-Use [tools.py](langchain_brewpage/tools.py) for LangChain tool schemas and error handling, [client.py](langchain_brewpage/client.py) for HTTP and shared owner state, and the [README](README.md) for user-facing examples. Keep tool names and result shapes compatible with [the tests](tests/test_tools.py).
+Use [tools.py](langchain_brewpage/tools.py) for LangChain tool schemas and error handling, [client.py](langchain_brewpage/client.py) for HTTP and shared owner state, and the [README](README.md) for user-facing examples. Match [tested](tests/test_tools.py) tool names and result shapes.
+
+Concurrent first calls on one client must share a single owner token. Keep requests with an owner token parallel.
 
 For `httpx.RequestError` and `httpx.InvalidURL`, report only the exception class name after `BrewPage request failed: `.
 

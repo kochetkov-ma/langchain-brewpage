@@ -22,4 +22,6 @@ Leave `BREWPAGE_LIVE` unset: the optional live test creates a real publication. 
 
 Keep real owner tokens and management links out of logs, fixtures, public output and test failure reports. In the live test, pass the raw receipt directly to `_live_shape`. Keep the offline regression test for leaks in tracebacks with local variables enabled.
 
+Before creating or editing files with `update_every`, read `.claude/freshness.md` once per session and follow it.
+
 Do not tag or publish during setup maintenance.
